@@ -1,38 +1,54 @@
-# To run and test the code you need to update 4 places:
-# 1. Change MY_EMAIL/MY_PASSWORD to your own details.
-# 2. Go to your email provider and make it allow less secure apps.
-# 3. Update the SMTP ADDRESS to match your email provider.
-# 4. Update birthdays.csv to contain today's month and day.
-# See the solution video in the 100 Days of Python Course for explainations.
 
+LAT = 38.795021 # 38.795021 # 35.149532
+LON = -77.273300 #-77.273300 # -90.048981
+API_URI = "https://api.openweathermap.org/data/2.5/forecast"
+#api.openweathermap.org/data/2.5/forecast?lat=38.795021&lon=-77.273300&appid=da139a00d3ad5fad49a273ff9f3ab83d
 
-from datetime import datetime
-import pandas
-import random
+my_email = "cjdaley@gmail.com"
+password = "zwnv cmgf nqlt ozal"
+
+import requests
 import smtplib
 import os
 
-# import os and use it to get the Github repository secrets
-MY_EMAIL = os.environ.get("MY_EMAIL")
-MY_PASSWORD = os.environ.get("MY_PASSWORD")
+APP_ID = os.environ.get("OWM_API_KEY") # da139a00d3ad5fad49a273ff9f3ab83d
+print(APP_ID)
 
-today = datetime.now()
-today_tuple = (today.month, today.day)
+parameters = {
+    "lat": LAT,
+    "lon": LON,
+    "appid": APP_ID,
+    "cnt": 4 # only get the first 4 of 40
+}
 
-data = pandas.read_csv("birthdays.csv")
-birthdays_dict = {(data_row["month"], data_row["day"])                  : data_row for (index, data_row) in data.iterrows()}
-if today_tuple in birthdays_dict:
-    birthday_person = birthdays_dict[today_tuple]
-    file_path = f"letter_templates/letter_{random.randint(1, 3)}.txt"
-    with open(file_path) as letter_file:
-        contents = letter_file.read()
-        contents = contents.replace("[NAME]", birthday_person["name"])
 
-    with smtplib.SMTP("YOUR EMAIL PROVIDER SMTP SERVER ADDRESS") as connection:
-        connection.starttls()
-        connection.login(MY_EMAIL, MY_PASSWORD)
-        connection.sendmail(
-            from_addr=MY_EMAIL,
-            to_addrs=birthday_person["email"],
-            msg=f"Subject:Happy Birthday!\n\n{contents}"
-        )
+response = requests.get(API_URI, params=parameters)
+response.raise_for_status()
+weather_data = response.json()
+
+# print(response.status_code)
+# print(weather_data)  # data > list[].weather[].id
+
+condition_code_less_than_700 = False
+
+for weather_events in weather_data["list"]:
+    for hour_data in weather_events["weather"]:
+        print(hour_data)
+        condition_code = hour_data["id"]
+        if int(condition_code) < 700:
+            condition_code_less_than_700 = True
+
+subject = "Weather Forecast Next 12 Hours"
+if condition_code_less_than_700:
+    body = "Bring an umbrella!"
+else:
+    body = "Nice and dry"
+
+with smtplib.SMTP('smtp.gmail.com', 587) as connection:
+    connection.starttls()
+    connection.login(my_email, password)
+    connection.sendmail(
+        from_addr=my_email,
+        to_addrs="cjdaleyb@gmail.com",
+        msg=f"Subject:{subject}\n\n{body}"
+    )
