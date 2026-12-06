@@ -14,7 +14,7 @@ on:
     # ║                                                                ║
     # ║  Use https://time.is/UTC to find your local time in UTC       ║
     # ╚═══════════════════════════════════════════════════════════════╝
-    - cron: '35 14 * * *'
+    - cron: '37 14 * * *'
 
   # This adds a "Run workflow" button so you can test manually
   workflow_dispatch:
@@ -42,4 +42,6 @@ jobs:
           # Your secrets are available as environment variables
           # Add more secrets in Settings > Secrets > Actions
           OWM_API_KEY: ${{ secrets.OWM_API_KEY }}
+          MY_EMAIL: 'tmp'
+          MY_PASSWORD: 'tmp'
         run: python main.py
