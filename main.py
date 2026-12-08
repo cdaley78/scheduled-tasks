@@ -2,7 +2,6 @@
 LAT = 38.795021 # 38.795021 # 35.149532
 LON = -77.273300 #-77.273300 # -90.048981
 API_URI = "https://api.openweathermap.org/data/2.5/forecast"
-#api.openweathermap.org/data/2.5/forecast?lat=38.795021&lon=-77.273300&appid=da139a00d3ad5fad49a273ff9f3ab83d
 
 my_email = "cjdaley@gmail.com"
 password = "zwnv cmgf nqlt ozal"
@@ -11,7 +10,7 @@ import requests
 import smtplib
 import os
 
-APP_ID = os.environ.get("OWM_API_KEY") # da139a00d3ad5fad49a273ff9f3ab83d
+APP_ID = os.environ.get("OWM_API_KEY")
 print(APP_ID)
 
 parameters = {
